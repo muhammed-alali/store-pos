@@ -1,0 +1,376 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ----------------------------------------------------
+// 1. المستخدمون والجلسات والصلاحيات
+// ----------------------------------------------------
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  username  String   @unique
+  password  String   // Hashed password
+  pinCode   String?  // Quick Cashier Switch PIN
+  role      String   @default("CASHIER") // OWNER, MANAGER, CASHIER, INVENTORY
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  auditLogs    AuditLog[]
+  cashSessions CashSession[]
+}
+
+// ----------------------------------------------------
+// 2. التصنيفات والمنتجات
+// ----------------------------------------------------
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  icon      String?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  barcode        String?  @unique
+  sku            String?  @unique
+  categoryId     String
+  category       Category @relation(fields: [categoryId], references: [id])
+  image          String?
+  costPrice      Float    @default(0)
+  retailPrice    Float    @default(0)
+  wholesalePrice Float?
+  taxRate        Float    @default(0.20) // 20% KDV default
+  minStock       Float    @default(5)
+  reorderQty     Float    @default(10)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  units             ProductUnit[]
+  pricingRules      PricingRule[]
+  stockLocations    StockLocation[]
+  saleItems         SaleItem[]
+  purchaseItems     PurchaseOrderItem[]
+  stockMovements    StockMovement[]
+  adjustmentDetails StockAdjustmentItem[]
+}
+
+model ProductUnit {
+  id             String  @id @default(cuid())
+  productId      String
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name           String  // e.g., "قطعة", "كرتونة", "صندوق", "كيلو"
+  conversionRate Float   // e.g., 1 carton = 12 pieces => 12
+  price          Float
+  isDefault      Boolean @default(false)
+}
+
+model PricingRule {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  minQty    Float   // e.g. >= 12
+  price     Float   // e.g. 9 TL per item
+}
+
+model StockLocation {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location  String   // "SHOP" | "WAREHOUSE"
+  quantity  Float    @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, location])
+}
+
+// ----------------------------------------------------
+// 3. حركات المخزون والتعديلات
+// ----------------------------------------------------
+model StockMovement {
+  id            String   @id @default(cuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id])
+  type          String   // SALE_OUT, PURCHASE_IN, ADJUSTMENT, TRANSFER_IN, TRANSFER_OUT, RETURN_IN, DAMAGED, EXPIRED
+  quantity      Float    // +ve for entry, -ve for exit
+  location      String   // SHOP or WAREHOUSE
+  referenceId   String?  // saleId, purchaseId, etc.
+  referenceType String?  // "SALE", "PURCHASE", "ADJUSTMENT", "TRANSFER"
+  notes         String?
+  createdById   String
+  createdAt     DateTime @default(now())
+}
+
+model StockAdjustment {
+  id            String                @id @default(cuid())
+  reason        String
+  status        String                @default("PENDING") // PENDING, APPROVED, REJECTED
+  requestedById String
+  approvedById  String?
+  approvedAt    DateTime?
+  notes         String?
+  createdAt     DateTime              @default(now())
+  items         StockAdjustmentItem[]
+}
+
+model StockAdjustmentItem {
+  id           String          @id @default(cuid())
+  adjustmentId String
+  adjustment   StockAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product         @relation(fields: [productId], references: [id])
+  location     String          // SHOP or WAREHOUSE
+  previousQty  Float
+  actualQty    Float
+  difference   Float
+}
+
+// ----------------------------------------------------
+// 4. العملاء والموردون
+// ----------------------------------------------------
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String?
+  address     String?
+  type        String   @default("REGULAR") // REGULAR, WHOLESALE, CONTRACTED
+  customPrice Float?   // For contracted customers
+  totalDebt   Float    @default(0)
+  creditLimit Float?
+  notes       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sales    Sale[]
+  payments CustomerPayment[]
+}
+
+model Supplier {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String?
+  companyName String?
+  email       String?
+  address     String?
+  totalDebt   Float    @default(0) // Amount owed to supplier
+  notes       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+  payments       SupplierPayment[]
+}
+
+// ----------------------------------------------------
+// 5. المبيعات وفواتير POS
+// ----------------------------------------------------
+model Sale {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique // INV-2026-0001
+  customerId    String?
+  customer      Customer? @relation(fields: [customerId], references: [id])
+  subtotal      Float
+  taxAmount     Float    @default(0) // KDV
+  totalAmount   Float
+  paidAmount    Float
+  creditAmount  Float    @default(0)
+  status        String   @default("COMPLETED") // COMPLETED, CANCELLED, PARTIALLY_RETURNED, FULLY_RETURNED
+  cancelReason  String?
+  notes         String?
+  cashierId     String
+  cashierName   String
+  shiftId       String?
+  createdAt     DateTime @default(now())
+
+  items    SaleItem[]
+  payments SalePayment[]
+  returns  SaleReturn[]
+}
+
+model SaleItem {
+  id                String  @id @default(cuid())
+  saleId            String
+  sale              Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product @relation(fields: [productId], references: [id])
+  productName       String
+  unitName          String  @default("قطعة")
+  conversionRate    Float   @default(1)
+  qty               Float
+  unitPrice         Float
+  totalPrice        Float
+  costPrice         Float   @default(0)
+  taxRate           Float   @default(0.20)
+  isManualPrice     Boolean @default(false)
+  manualPriceReason String?
+}
+
+model SalePayment {
+  id        String   @id @default(cuid())
+  saleId    String
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  method    String   // CASH, CARD, TRANSFER, CREDIT
+  amount    Float
+  createdAt DateTime @default(now())
+}
+
+model CustomerPayment {
+  id          String   @id @default(cuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id])
+  amount      Float
+  method      String   // CASH, CARD, TRANSFER
+  notes       String?
+  createdById String
+  createdAt   DateTime @default(now())
+}
+
+model SaleReturn {
+  id            String   @id @default(cuid())
+  saleId        String
+  sale          Sale     @relation(fields: [saleId], references: [id])
+  returnNumber  String   @unique
+  reason        String
+  refundMethod  String   // CASH, CARD, STORE_CREDIT
+  refundAmount  Float
+  createdById   String
+  createdAt     DateTime @default(now())
+
+  items ReturnItem[]
+}
+
+model ReturnItem {
+  id         String     @id @default(cuid())
+  returnId   String
+  return     SaleReturn @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  productId  String
+  qty        Float
+  unitPrice  Float
+  totalPrice Float
+  condition  String     // GOOD, DAMAGED, EXPIRED
+  enterStock Boolean    @default(false)
+}
+
+// ----------------------------------------------------
+// 6. المشتريات واستلام البضاعة
+// ----------------------------------------------------
+model PurchaseOrder {
+  id           String    @id @default(cuid())
+  orderNumber  String    @unique // PO-2026-0001
+  supplierId   String
+  supplier     Supplier  @relation(fields: [supplierId], references: [id])
+  totalAmount  Float     @default(0)
+  status       String    @default("PENDING") // PENDING, PARTIALLY_RECEIVED, FULLY_RECEIVED, CANCELLED
+  expectedDate DateTime?
+  notes        String?
+  createdById  String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items    PurchaseOrderItem[]
+  receipts GoodsReceipt[]
+}
+
+model PurchaseOrderItem {
+  id          String        @id @default(cuid())
+  orderId     String
+  order       PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product       @relation(fields: [productId], references: [id])
+  qty         Float
+  unitCost    Float
+  receivedQty Float         @default(0)
+}
+
+model GoodsReceipt {
+  id           String        @id @default(cuid())
+  receiptNo    String        @unique
+  orderId      String
+  order        PurchaseOrder @relation(fields: [orderId], references: [id])
+  receivedById String
+  notes        String?
+  createdAt    DateTime      @default(now())
+
+  items GoodsReceiptItem[]
+}
+
+model GoodsReceiptItem {
+  id             String       @id @default(cuid())
+  receiptId      String
+  receipt        GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  productId      String
+  orderedQty     Float
+  acceptedQty    Float
+  damagedQty     Float        @default(0)
+  rejectedQty    Float        @default(0)
+  actualUnitCost Float
+  targetLocation String       @default("SHOP") // SHOP or WAREHOUSE
+}
+
+model SupplierPayment {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id])
+  amount      Float
+  method      String   // CASH, BANK_TRANSFER
+  notes       String?
+  createdById String
+  createdAt   DateTime @default(now())
+}
+
+// ----------------------------------------------------
+// 7. الصندوق والمصاريف
+// ----------------------------------------------------
+model CashSession {
+  id           String    @id @default(cuid())
+  openedById   String
+  openedBy     User      @relation(fields: [openedById], references: [id])
+  shiftNumber  Int       @default(1)
+  openingCash  Float     @default(0)
+  closingCash  Float?
+  expectedCash Float?
+  difference   Float?
+  status       String    @default("OPEN") // OPEN, CLOSED
+  openedAt     DateTime  @default(now())
+  closedAt     DateTime?
+  notes        String?
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   // "نظافة وأكياس", "فواتير كهرباء وماء", "صيانة", "أخرى"
+  amount      Float
+  method      String   @default("CASH") // CASH, CARD, TRANSFER
+  date        DateTime @default(now())
+  notes       String?
+  attachment  String?
+  createdById String
+  createdAt   DateTime @default(now())
+}
+
+// ----------------------------------------------------
+// 8. سجل التدقيق (Audit Log)
+// ----------------------------------------------------
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String   // "STOCK_ADJUST", "PRICE_OVERRIDE", "SALE_CANCEL", "PAYMENT_COLLECT"
+  entityType String   // "Product", "Sale", "Customer", etc.
+  entityId   String
+  details    String?  // JSON stringified details
+  reason     String?
+  createdAt  DateTime @default(now())
+}

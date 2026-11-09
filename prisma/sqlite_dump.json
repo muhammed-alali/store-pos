@@ -1,0 +1,278 @@
+{
+  "users": [
+    {
+      "id": "cmw14vc5l0000ufagkjkmmfh0",
+      "name": "أبو أحمد (الكاشير)",
+      "username": "cashier1",
+      "password": "password123",
+      "pinCode": "1234",
+      "role": "CASHIER",
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.593Z",
+      "updatedAt": "2026-11-03T20:21:31.593Z"
+    },
+    {
+      "id": "cmw14vc5s0001ufag2uljweem",
+      "name": "صاحب المحل",
+      "username": "owner",
+      "password": "adminpassword",
+      "pinCode": "0000",
+      "role": "OWNER",
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.600Z",
+      "updatedAt": "2026-11-03T20:21:31.600Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cmw14vc5x0002ufaglzoxwj8v",
+      "name": "ألبان وأجبان",
+      "icon": "egg_alt",
+      "sortOrder": 1,
+      "createdAt": "2026-11-03T20:21:31.605Z"
+    },
+    {
+      "id": "cmw14vc610003ufagiwhyn0wk",
+      "name": "مخبوزات وطازج",
+      "icon": "bakery_dining",
+      "sortOrder": 2,
+      "createdAt": "2026-11-03T20:21:31.610Z"
+    },
+    {
+      "id": "cmw14vc660004ufagtgk7p99g",
+      "name": "مشروبات ومياه",
+      "icon": "local_drink",
+      "sortOrder": 3,
+      "createdAt": "2026-11-03T20:21:31.614Z"
+    },
+    {
+      "id": "cmw14vc6a0005ufage9w8t28p",
+      "name": "معلبات وزيوت",
+      "icon": "kitchen",
+      "sortOrder": 4,
+      "createdAt": "2026-11-03T20:21:31.618Z"
+    }
+  ],
+  "products": [
+    {
+      "id": "cmw14vc6f0007ufagcrx8vqnr",
+      "name": "حليب المراعي كامل الدسم 1 لتر",
+      "barcode": "628100701001",
+      "sku": "DRY-MLK-01",
+      "categoryId": "cmw14vc5x0002ufaglzoxwj8v",
+      "image": null,
+      "costPrice": 20,
+      "retailPrice": 26,
+      "wholesalePrice": 23.5,
+      "taxRate": 0.2,
+      "minStock": 10,
+      "reorderQty": 24,
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.623Z",
+      "updatedAt": "2026-11-03T20:21:31.623Z"
+    },
+    {
+      "id": "cmw14vc6l000eufagyjbo0tm6",
+      "name": "مياه معدنية طبيعية 500 مل",
+      "barcode": "869050011223",
+      "sku": "BEV-WTR-500",
+      "categoryId": "cmw14vc660004ufagtgk7p99g",
+      "image": null,
+      "costPrice": 6.5,
+      "retailPrice": 10,
+      "wholesalePrice": 8.5,
+      "taxRate": 0.2,
+      "minStock": 24,
+      "reorderQty": 48,
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.629Z",
+      "updatedAt": "2026-11-03T20:21:31.629Z"
+    },
+    {
+      "id": "cmw14vc6q000lufagt08pa4qs",
+      "name": "خبز صمون تركي طازج",
+      "barcode": "100000000001",
+      "sku": "BKR-BRD-01",
+      "categoryId": "cmw14vc610003ufagiwhyn0wk",
+      "image": null,
+      "costPrice": 5,
+      "retailPrice": 8,
+      "wholesalePrice": null,
+      "taxRate": 0.1,
+      "minStock": 15,
+      "reorderQty": 30,
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.635Z",
+      "updatedAt": "2026-11-03T20:21:31.635Z"
+    }
+  ],
+  "productUnits": [
+    {
+      "id": "cmw14vc6f0008ufag7z8gufrn",
+      "productId": "cmw14vc6f0007ufagcrx8vqnr",
+      "name": "حبة",
+      "conversionRate": 1,
+      "price": 26,
+      "isDefault": true
+    },
+    {
+      "id": "cmw14vc6f0009ufagqc7j8a5w",
+      "productId": "cmw14vc6f0007ufagcrx8vqnr",
+      "name": "كرتونة (12 حبة)",
+      "conversionRate": 12,
+      "price": 280,
+      "isDefault": false
+    },
+    {
+      "id": "cmw14vc6l000fufagah42w0hz",
+      "productId": "cmw14vc6l000eufagyjbo0tm6",
+      "name": "حبة",
+      "conversionRate": 1,
+      "price": 10,
+      "isDefault": true
+    },
+    {
+      "id": "cmw14vc6l000gufageuk91pmc",
+      "productId": "cmw14vc6l000eufagyjbo0tm6",
+      "name": "كرتون (12 حبة)",
+      "conversionRate": 12,
+      "price": 102,
+      "isDefault": false
+    },
+    {
+      "id": "cmw14vc6q000mufag1ly1a534",
+      "productId": "cmw14vc6q000lufagt08pa4qs",
+      "name": "ربطة",
+      "conversionRate": 1,
+      "price": 8,
+      "isDefault": true
+    }
+  ],
+  "pricingRules": [
+    {
+      "id": "cmw14vc6f000aufag84eniews",
+      "productId": "cmw14vc6f0007ufagcrx8vqnr",
+      "minQty": 6,
+      "price": 24.5
+    },
+    {
+      "id": "cmw14vc6l000hufag3mtqt835",
+      "productId": "cmw14vc6l000eufagyjbo0tm6",
+      "minQty": 12,
+      "price": 9
+    }
+  ],
+  "stockLocations": [
+    {
+      "id": "cmw14vc6f000bufagj3kt5asr",
+      "productId": "cmw14vc6f0007ufagcrx8vqnr",
+      "location": "SHOP",
+      "quantity": 28,
+      "updatedAt": "2026-11-03T20:21:31.623Z"
+    },
+    {
+      "id": "cmw14vc6f000cufagjc78hmva",
+      "productId": "cmw14vc6f0007ufagcrx8vqnr",
+      "location": "WAREHOUSE",
+      "quantity": 72,
+      "updatedAt": "2026-11-03T20:21:31.623Z"
+    },
+    {
+      "id": "cmw14vc6l000iufagkc41nbqq",
+      "productId": "cmw14vc6l000eufagyjbo0tm6",
+      "location": "SHOP",
+      "quantity": 45,
+      "updatedAt": "2026-11-03T20:21:31.629Z"
+    },
+    {
+      "id": "cmw14vc6l000jufagt79ruvhm",
+      "productId": "cmw14vc6l000eufagyjbo0tm6",
+      "location": "WAREHOUSE",
+      "quantity": 120,
+      "updatedAt": "2026-11-03T20:21:31.629Z"
+    },
+    {
+      "id": "cmw14vc6q000nufagv47b6ehc",
+      "productId": "cmw14vc6q000lufagt08pa4qs",
+      "location": "SHOP",
+      "quantity": 35,
+      "updatedAt": "2026-11-03T20:21:31.635Z"
+    },
+    {
+      "id": "cmw14vc6q000oufag7i2is359",
+      "productId": "cmw14vc6q000lufagt08pa4qs",
+      "location": "WAREHOUSE",
+      "quantity": 0,
+      "updatedAt": "2026-11-03T20:21:31.635Z"
+    }
+  ],
+  "customers": [
+    {
+      "id": "cust-abu-fahad",
+      "name": "أبو فهد (فيلا 12)",
+      "phone": "0501234567",
+      "address": "حي الياسمين - فيلا 12",
+      "type": "REGULAR",
+      "customPrice": null,
+      "totalDebt": 180,
+      "creditLimit": 1000,
+      "notes": "جار دائم موثوق",
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.640Z",
+      "updatedAt": "2026-11-03T20:21:31.640Z"
+    },
+    {
+      "id": "cust-um-khalid",
+      "name": "أم خالد (شقة 4)",
+      "phone": "0559876543",
+      "address": "العمارة المجاورة - شقة 4",
+      "type": "REGULAR",
+      "customPrice": null,
+      "totalDebt": 95,
+      "creditLimit": 500,
+      "notes": "تسدد بداية كل شهر",
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.645Z",
+      "updatedAt": "2026-11-03T20:21:31.645Z"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "sup-almarai",
+      "name": "شركة الألبان الوطنية",
+      "phone": "02125550199",
+      "companyName": "الألبان المتحدة",
+      "email": null,
+      "address": "المنطقة الصناعية - إسطنبول",
+      "totalDebt": 1200,
+      "notes": "توريد كل ثلاثاء وخميس صباحاً",
+      "isActive": true,
+      "createdAt": "2026-11-03T20:21:31.649Z",
+      "updatedAt": "2026-11-03T20:21:31.649Z"
+    }
+  ],
+  "sales": [],
+  "saleReturns": [],
+  "customerPayments": [],
+  "supplierPayments": [],
+  "purchaseOrders": [],
+  "cashSessions": [
+    {
+      "id": "cmw14vc7a000qufagr2ujnuu2",
+      "openedById": "cmw14vc5l0000ufagkjkmmfh0",
+      "shiftNumber": 4,
+      "openingCash": 500,
+      "closingCash": null,
+      "expectedCash": 1450,
+      "difference": null,
+      "status": "OPEN",
+      "openedAt": "2026-11-03T20:21:31.654Z",
+      "closedAt": null,
+      "notes": null
+    }
+  ],
+  "expenses": [],
+  "stockMovements": [],
+  "stockAdjustments": [],
+  "auditLogs": []
+}
